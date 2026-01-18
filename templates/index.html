@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeMap & Optical Flow Demo</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f0f0f0; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .controls { margin-bottom: 20px; padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+        .control-group { display: flex; align-items: center; gap: 10px; }
+        #video-display { width: 100%; max-width: 100%; height: auto; border: 1px solid #ccc; background: #000; }
+        .stats { margin-top: 10px; display: flex; justify-content: space-around; font-size: 0.9em; color: #555; }
+        .stat-item { background: #eef; padding: 5px 10px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Real-time RGB + Canny (MPS) + Optical Flow (MPS)</h1>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="canny_low">Canny Low Threshold:</label>
+                <input type="range" id="canny_low" min="0.0" max="1.0" step="0.01" value="0.1">
+                <span id="canny_low_val">0.1</span>
+            </div>
+            <div class="control-group">
+                <label for="canny_high">Canny High Threshold:</label>
+                <input type="range" id="canny_high" min="0.0" max="1.0" step="0.01" value="0.2">
+                <span id="canny_high_val">0.2</span>
+            </div>
+        </div>
+
+        <img id="video-display" alt="Video Stream" />
+
+        <div class="stats">
+            <div class="stat-item">Pipeline FPS: <span id="fps_total">0</span></div>
+            <!-- Individual FPS if backend sends them, otherwise just Pipeline -->
+        </div>
+    </div>
+
+    <script>
+        const videoDisplay = document.getElementById('video-display');
+        const fpsDisplay = document.getElementById('fps_total');
+        const cannyLow = document.getElementById('canny_low');
+        const cannyHigh = document.getElementById('canny_high');
+        const cannyLowVal = document.getElementById('canny_low_val');
+        const cannyHighVal = document.getElementById('canny_high_val');
+
+        let ws = new WebSocket(`ws://${location.host}/ws`);
+
+        ws.onopen = () => {
+            console.log("Connected to WebSocket");
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.image) {
+                videoDisplay.src = "data:image/jpeg;base64," + data.image;
+            }
+            if (data.fps) {
+                fpsDisplay.innerText = data.fps.toFixed(1);
+            }
+        };
+
+        ws.onclose = () => {
+            console.log("Disconnected");
+        };
+
+        function sendParams() {
+            const params = {
+                type: 'update_params',
+                canny_low: parseFloat(cannyLow.value),
+                canny_high: parseFloat(cannyHigh.value)
+            };
+            if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify(params));
+            }
+        }
+
+        cannyLow.addEventListener('input', (e) => {
+            cannyLowVal.innerText = e.target.value;
+            sendParams();
+        });
+
+        cannyHigh.addEventListener('input', (e) => {
+            cannyHighVal.innerText = e.target.value;
+            sendParams();
+        });
+    </script>
+</body>
+</html>
