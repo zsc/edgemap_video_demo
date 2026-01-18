@@ -64,9 +64,11 @@ async def websocket_endpoint(websocket: WebSocket):
                 total_ms = sum(metrics.values())
                 fps_pipeline = 1000.0 / total_ms if total_ms > 0 else 0
                 
+                h, w = res.shape[:2]
                 data = {
                     "image": b64_img,
                     "fps": fps_pipeline,
+                    "resolution": f"{w}x{h}",
                     "metrics": metrics # Breakdown in ms
                 }
                 

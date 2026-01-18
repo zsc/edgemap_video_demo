@@ -27,6 +27,15 @@ class Processor:
         # We need to construct the thresholds carefully or use the Canny function
         # Kornia's canny expects (B, C, H, W) and returns (B, 1, H, W) magnitude and edges
         
+        # Clamp thresholds to (0, 1) to avoid Kornia validation errors
+        eps = 1e-4
+        low_threshold = max(eps, min(1.0 - 2 * eps, low_threshold))
+        high_threshold = max(2 * eps, min(1.0 - eps, high_threshold))
+        
+        # Ensure low_threshold < high_threshold
+        if low_threshold >= high_threshold:
+            low_threshold = high_threshold - eps
+        
         # Note: Kornia's canny API might utilize hysteresis internally or return raw magnitude
         # Kornia 0.7+ API: kornia.filters.canny(input, low_threshold, high_threshold, kernel_size, hysteresis)
         

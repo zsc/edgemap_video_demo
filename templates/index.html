@@ -34,14 +34,15 @@
         <img id="video-display" alt="Video Stream" />
 
         <div class="stats">
+            <div class="stat-item">Resolution: <span id="resolution">0x0</span></div>
             <div class="stat-item">Pipeline FPS: <span id="fps_total">0</span></div>
-            <!-- Individual FPS if backend sends them, otherwise just Pipeline -->
         </div>
     </div>
 
     <script>
         const videoDisplay = document.getElementById('video-display');
         const fpsDisplay = document.getElementById('fps_total');
+        const resDisplay = document.getElementById('resolution');
         const cannyLow = document.getElementById('canny_low');
         const cannyHigh = document.getElementById('canny_high');
         const cannyLowVal = document.getElementById('canny_low_val');
@@ -60,6 +61,9 @@
             }
             if (data.fps) {
                 fpsDisplay.innerText = data.fps.toFixed(1);
+            }
+            if (data.resolution) {
+                resDisplay.innerText = data.resolution;
             }
         };
 
